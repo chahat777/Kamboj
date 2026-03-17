@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>AI Disaster Monitoring System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+h1{
+margin-top:20px;
+}
+
+#alert{
+font-size:25px;
+color:red;
+margin:20px;
+}
+
+canvas{
+width:90%;
+max-width:900px;
+margin:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>AI Disaster Monitoring System</h1>
+
+<div id="alert">System Normal</div>
+
+<canvas id="chart"></canvas>
+
+<script>
+
+let ctx = document.getElementById('chart').getContext('2d');
+
+let chart = new Chart(ctx,{
+type:'line',
+data:{
+labels:[],
+datasets:[{
+label:'Seismic Activity',
+data:[],
+borderWidth:2,
+}]
+},
+options:{
+animation:false
+}
+});
+
+function fetchData(){
+
+fetch('/data')
+.then(res=>res.json())
+.then(data=>{
+
+chart.data.labels = data.data.map((_,i)=>i);
+chart.data.datasets[0].data = data.data;
+chart.update();
+
+if(data.status){
+document.getElementById("alert").innerText = data.status;
+}
+
+});
+
+}
+
+setInterval(fetchData,500);
+
+</script>
+
+</body>
+</html>
